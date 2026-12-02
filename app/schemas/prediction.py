@@ -1,6 +1,7 @@
 """Esquemas de la solicitud (features de una vivienda) y de la respuesta (SalePrice)."""
 
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -183,5 +184,13 @@ class HouseFeatures(BaseModel):
 class PredictionResponse(BaseModel):
     """Predicción de SalePrice en dólares y momento en que se solicitó (UTC)."""
 
+    prediccion: float = Field(..., description="SalePrice estimado en dólares")
+    timestamp: datetime = Field(..., description="Fecha y hora (UTC) en que se recibió la solicitud")
+
+
+class RowPrediction(BaseModel):
+    """Predicción de una fila dentro de una solicitud múltiple, identificada con un UUID."""
+
+    uuid: UUID = Field(..., description="Identificador único generado para esta predicción")
     prediccion: float = Field(..., description="SalePrice estimado en dólares")
     timestamp: datetime = Field(..., description="Fecha y hora (UTC) en que se recibió la solicitud")
