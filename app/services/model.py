@@ -22,14 +22,13 @@ def get_model():
     return _model
 
 
-def _to_dataframe(house: HouseFeatures) -> pd.DataFrame:
-    """Convierte una vivienda en un DataFrame de una fila con los nombres originales.
+def _to_dataframe(houses: list[HouseFeatures]) -> pd.DataFrame:
+    """Convierte viviendas en un DataFrame (una fila por vivienda) con los nombres originales.
 
     Las columnas numéricas se fuerzan a float: si un valor llega null, pandas dejaría la
     columna como object y el imputador numérico del pipeline la rechazaría.
     """
-    row = house.model_dump(by_alias=True)
-    df = pd.DataFrame([row])
+    df = pd.DataFrame([house.model_dump(by_alias=True) for house in houses])
     for name, field in HouseFeatures.model_fields.items():
         col = field.alias or name
         if field.annotation in (int | None, float | None):
@@ -41,4 +40,9 @@ def _to_dataframe(house: HouseFeatures) -> pd.DataFrame:
 
 def predict_one(house: HouseFeatures) -> float:
     """Predice SalePrice (dólares) para una vivienda."""
-    return float(get_model().predict(_to_dataframe(house))[0])
+    return predict_many([house])[0]
+
+
+def predict_many(houses: list[HouseFeatures]) -> list[float]:
+    """Predice SalePrice (dólares) para varias viviendas en una sola llamada al modelo."""
+    return [float(p) for p in get_model().predict(_to_dataframe(houses))]
